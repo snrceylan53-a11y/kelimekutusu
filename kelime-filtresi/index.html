@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kelime Filtreleyici</title>
+<script src="https://unpkg.com/compromise@13.11.3/builds/compromise.min.js"></script>
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+  .container {
+    width: 800px;
+    margin: 20px;
+  }
+  textarea {
+    width: 100%;
+    height: 150px;
+    font-size: 14px;
+  }
+  .filters {
+    margin-top: 10px;
+  }
+  .filters label {
+    margin-right: 20px;
+    font-weight: bold;
+  }
+  #result {
+    margin-top: 20px;
+    border: 1px solid #333;
+    padding: 10px;
+    min-height: 100px;
+  }
+  .ad-left, .ad-right {
+    width: 150px;
+    background: #eee;
+    margin: 20px;
+    text-align: center;
+    line-height: 200px;
+    font-weight: bold;
+    color: #555;
+  }
+  .wrapper {
+    display: flex;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="ad-left">REKLAM</div>
+  <div class="container">
+    <h2>Metni Girin:</h2>
+    <textarea id="text">Take off your blindfolds! These two people used to date. They had a four-year romantic relationship and now they're exes. And if they spend 30 days chained together… I will give them $250,000.</textarea>
+    
+    <div class="filters">
+      <label><input type="checkbox" id="noun" checked> NOUN</label>
+      <label><input type="checkbox" id="verb" checked> VERB</label>
+      <label><input type="checkbox" id="subject"> SUBJECT</label>
+      <button onclick="extract()">Filtrele</button>
+    </div>
+    
+    <div id="result">Sonuç burada görünecek.</div>
+  </div>
+  <div class="ad-right">REKLAM</div>
+</div>
+
+<script>
+function extract() {
+  const text = document.getElementById('text').value;
+  const doc = nlp(text);
+  let output = [];
+
+  if (document.getElementById('noun').checked) {
+    const nouns = doc.nouns().out('array');
+    if(nouns.length) output.push("İsimler: " + nouns.join(", "));
+  }
+
+  if (document.getElementById('verb').checked) {
+    const verbs = doc.verbs().out('array');
+    if(verbs.length) output.push("Fiiller: " + verbs.join(", "));
+  }
+
+  // Subject seçeneği için basit örnek: cümledeki özne
+  if (document.getElementById('subject').checked) {
+    const subjects = doc.sentences().subjects().out('array');
+    if(subjects.length) output.push("Özneler: " + subjects.join(", "));
+  }
+
+  document.getElementById('result').innerHTML = output.join("<br>") || "Filtrelenmiş kelime bulunamadı.";
+}
+</script>
+</body>
+</html>
